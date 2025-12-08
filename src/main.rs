@@ -33,26 +33,6 @@ fn parse_range(v: Vec<Range<usize>>) -> Vec<usize> {
             if check_num(i) {
                 sims.push(i);
             }
-
-            // 11111111
-            //
-            // let tpwr = 10_usize.pow(ilen - 1);
-            // let p1 = i / tpwr;
-            //
-            // let tpwr = 10_usize.pow(ilen - 2);
-            // let p2 = (i / tpwr) - p1 * 10;
-            //
-            // if !ilen.is_multiple_of(2) {
-            //     continue;
-            // }
-            //
-            // let tpwr = 10_i32.pow(ilen / 2);
-            // let p1 = i / tpwr as usize;
-            // let p2 = i - (p1 * tpwr as usize);
-            //
-            // if p1 == p2 {
-            //     sims.push(i);
-            // }
         }
     }
     sims
@@ -62,20 +42,21 @@ fn check_num(n: usize) -> bool {
     let max_idx = digits / 2;
     for i in 1..=max_idx {
         if digits.is_multiple_of(i) {
-            // let chunks_count = digits / i;
-            // let pwr = 10_usize.pow(digits - i);
-            let mut chunks = Vec::new();
             let mut c = n;
+            let mut last_chunk: usize = 0;
+            let mut is_first_chunk = true;
             while c != 0 {
                 let pwr = 10_usize.pow(i);
                 let chunk = c % pwr;
-                // FIX: only compare last chuck with current one!
-                chunks.push(chunk);
+                if is_first_chunk {
+                    last_chunk = chunk;
+                    is_first_chunk = false;
+                } else if chunk != last_chunk {
+                    break;
+                }
                 c /= pwr;
             }
-            chunks.reverse();
-
-            if chunks.windows(2).all(|w| w[0] == w[1]) {
+            if c == 0 {
                 return true;
             }
         }
