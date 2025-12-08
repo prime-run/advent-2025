@@ -14,3 +14,5 @@ edition = "2024"
 
 [lints.clippy]
 uninlined_format_args = "allow"
+
+[dependencies]
