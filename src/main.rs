@@ -8,7 +8,7 @@ fn main() {
     let resv = parse_range(v);
     let mut ans = 0;
     resv.iter().for_each(|d| ans += d);
-    println!("res:  {}", ans);
+    println!("res:  {:?}", ans);
 }
 
 fn parse_to_rvec(line: String) -> Vec<Range<usize>> {
@@ -30,28 +30,57 @@ fn parse_range(v: Vec<Range<usize>>) -> Vec<usize> {
 
     for range in v {
         for i in range {
-            // below str solution is ~10x slower:
-            //
-            // let istr = i.to_string();
-            // let ilen = istr.to_string().len();
-            // let (p1, p2) = istr.split_at(ilen / 2);
-            //
-            let ilen = length(i, 10);
-            if !ilen.is_multiple_of(2) {
-                continue;
-            }
-
-            let tpwr = 10_i32.pow(ilen / 2);
-            // WARN:  shoulbe cast as usize
-            let p1 = i / tpwr as usize;
-            let p2 = i - (p1 * tpwr as usize);
-
-            if p1 == p2 {
+            if check_num(i) {
                 sims.push(i);
             }
+
+            // 11111111
+            //
+            // let tpwr = 10_usize.pow(ilen - 1);
+            // let p1 = i / tpwr;
+            //
+            // let tpwr = 10_usize.pow(ilen - 2);
+            // let p2 = (i / tpwr) - p1 * 10;
+            //
+            // if !ilen.is_multiple_of(2) {
+            //     continue;
+            // }
+            //
+            // let tpwr = 10_i32.pow(ilen / 2);
+            // let p1 = i / tpwr as usize;
+            // let p2 = i - (p1 * tpwr as usize);
+            //
+            // if p1 == p2 {
+            //     sims.push(i);
+            // }
         }
     }
     sims
+}
+fn check_num(n: usize) -> bool {
+    let digits = length(n, 10);
+    let max_idx = digits / 2;
+    for i in 1..=max_idx {
+        if digits.is_multiple_of(i) {
+            // let chunks_count = digits / i;
+            // let pwr = 10_usize.pow(digits - i);
+            let mut chunks = Vec::new();
+            let mut c = n;
+            while c != 0 {
+                let pwr = 10_usize.pow(i);
+                let chunk = c % pwr;
+                // FIX: only compare last chuck with current one!
+                chunks.push(chunk);
+                c /= pwr;
+            }
+            chunks.reverse();
+
+            if chunks.windows(2).all(|w| w[0] == w[1]) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn read_line() -> String {
@@ -88,6 +117,7 @@ mod tests {
 
         let mut res = 0;
         simsv.iter().for_each(|f| res += f);
-        assert_eq!(res, 1227775554);
+        // assert_eq!(res, 1227775554); // pt1
+        assert_eq!(res, 4174379265);
     }
 }
