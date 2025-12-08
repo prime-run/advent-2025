@@ -38,10 +38,12 @@ impl Knob {
 
     // a -n turn i 99-n
     fn rot_left(&mut self, times: i32) {
-        self.passes += times / MAX; // 0
-        let l_times = MAX - (times % MAX); // 97
-        let i = self.pin; // 0
-        let f = (i + l_times) % MAX; // 0 + 97 % 97 -> 97
+        self.passes += times / MAX;
+
+        let l_times = MAX - (times % MAX);
+        let i = self.pin;
+        let f = (i + l_times) % MAX;
+
         if f == 0 {
             self.zs += 1;
         } else if f - i > 0 && i != 0 {
@@ -52,21 +54,6 @@ impl Knob {
         // self.rot_right(l_times);
     }
 
-    // fn counter(&mut self, times: i32) {
-    //     let i = self.pin;
-    //     let tmpc = times / MAX;
-    //
-    //     // adding: f - i > 0 unless passing 0
-    //     // adding with round trip: (f%max)-i < 0 => we have passed 0 for sure!
-    //     //
-    //     // value of times / max is a pass for sure!
-    //     // (pin + times % max)
-    //     //
-    //     let xx = (self.pin + times) / MAX;
-    //     // println!("{times}");
-    //     self.passes += xx
-    // }
-
     fn new(start: i32) -> Knob {
         Knob { pin: start, zs: 0, passes: 0 }
     }
@@ -74,11 +61,9 @@ impl Knob {
     fn rotate(&mut self, m: Move) {
         match m.dir {
             Dir::Right => {
-                // self.counter(m.val);
                 self.rot_right(m.val);
             },
             Dir::Left => {
-                // self.counter(-m.val);
                 self.rot_left(m.val);
             },
         };
@@ -106,19 +91,18 @@ fn main() {
 
 fn run(knob: &mut Knob) {
     read_to_string("/home/prime/Projects/rust/adv25/input")
-    .unwrap()
-    .lines() // This is the iterator
-    .for_each(|line| knob.rotate(parse_move(line)));
+        .unwrap()
+        .lines()
+        .for_each(|line| knob.rotate(parse_move(line)));
 }
 
-// NOTE: not really needed but cool!
+#[allow(dead_code)]
 fn read_int() -> String {
     println!("enter move:");
 
     let mut inp = String::new();
     io::stdin().read_line(&mut inp).unwrap();
     inp
-    // parse_move(inp)
 }
 
 fn parse_move(s: &str) -> Move {
@@ -146,10 +130,6 @@ mod tests {
             knob.rotate(parse_move(i));
         }
 
-        // knob.rot_left(10);
-        // knob.rot_right(5);
-        // knob.rot_right(100);
-        // knob.rot_right(105);
         print!("{:?}", knob);
         assert_eq!(knob.passes, 3);
         assert_eq!(knob.zs, 3)
