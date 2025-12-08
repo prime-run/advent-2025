@@ -1,0 +1,10 @@
+[package]
+name = "adv25"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+
+[lints.clippy]
+uninlined_format_args = "allow"
