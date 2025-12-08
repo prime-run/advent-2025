@@ -3,8 +3,14 @@ name = "adv25"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
 
+# [profile.release]
+# strip = true
+# lto = "fat"
+# # debug = 1
+# codegen-units = 1
+# overflow-checks = false
+# panic = "abort"
 
 [lints.clippy]
 uninlined_format_args = "allow"

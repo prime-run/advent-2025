@@ -1,5 +1,5 @@
-use std::fs::File;
-use std::io::{self, BufRead, BufReader, Read};
+use std::fs::read_to_string;
+use std::io::{self};
 
 const MAX: i32 = 100;
 
@@ -18,6 +18,7 @@ struct Move {
 #[derive(Debug)]
 struct Knob {
     pin: i32,
+    zs: i32,
 }
 
 impl Knob {
@@ -33,7 +34,7 @@ impl Knob {
     }
 
     fn new(start: i32) -> Knob {
-        Knob { pin: start }
+        Knob { pin: start, zs: 0 }
     }
 
     fn rotate(&mut self, m: Move) {
@@ -41,22 +42,17 @@ impl Knob {
             Dir::Left => self.rot_left(m.val),
             Dir::Right => self.rot_right(m.val),
         };
+        if self.pin == 0 {
+            self.zs += 1;
+        };
     }
 }
 
 fn main() {
-    let mut sp = String::new();
-    println!("starting poin:");
-    io::stdin().read_line(&mut sp).unwrap();
-    let k = sp
-        .trim()
-        .parse::<i32>()
-        .unwrap_or_default();
-
-    //     Ok(v) => v,
-    //     _ => 0,
-    let mut knob = Knob::new(k);
+    let mut knob = Knob::new(50);
     run(&mut knob);
+    println!("{}", knob.zs);
+
     // loop {
     //     let inp = read_int();
     //     let rot = parse_move(inp);
@@ -70,17 +66,24 @@ fn main() {
 }
 
 fn run(knob: &mut Knob) {
-    let mut c = 0;
-    let file = File::open("/home/prime/Projects/rust/adv25/input").unwrap();
-    let reader = BufReader::new(file);
-    for line in reader.lines() {
-        let m = parse_move(line.unwrap());
-        knob.rotate(m);
-        if knob.pin == 0 {
-            c += 1;
-        };
-    }
-    println!("{c}");
+    read_to_string("/home/prime/Projects/rust/adv25/input")
+    .unwrap()
+    .lines() // This is the iterator
+    .for_each(|line| knob.rotate(parse_move(line)));
+
+    // for l in lines {
+    //     println!("{l}");
+    // }
+
+    // let reader = BufReader::new(file);
+    // for line in reader.lines() {
+    //     let m = parse_move(line.unwrap());
+    //     knob.rotate(m);
+    //     if knob.pin == 0 {
+    //         c += 1;
+    //     };
+    // }
+    // println!("{c}");
 }
 
 // NOTE: not really needed but cool!
@@ -93,7 +96,7 @@ fn read_int() -> String {
     // parse_move(inp)
 }
 
-fn parse_move(s: String) -> Move {
+fn parse_move(s: &str) -> Move {
     let (dir, val) = s.split_at(1);
     let dir = match dir.trim() {
         "L" => Dir::Left,
