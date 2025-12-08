@@ -7,7 +7,6 @@ fn main() {
 
     let resv = parse_range(v);
     let mut ans = 0;
-    println!("{:?}", resv);
     resv.iter().for_each(|d| ans += d);
     println!("res:  {}", ans);
 }
@@ -31,28 +30,24 @@ fn parse_range(v: Vec<Range<usize>>) -> Vec<usize> {
 
     for range in v {
         for i in range {
-            // println!("i: {:?}", i);
-            let istr = i.to_string();
-            let ilen = istr.len();
-
-            // let ilen = length(i as u32, 10);
-
+            // below str solution is ~10x slower:
+            //
+            // let istr = i.to_string();
+            // let ilen = istr.to_string().len();
+            // let (p1, p2) = istr.split_at(ilen / 2);
+            //
+            let ilen = length(i, 10);
             if !ilen.is_multiple_of(2) {
                 continue;
             }
 
-            // let tpwr = 10_i32.pow(ilen / 2);
-            // let p1 = i as i32 / tpwr;
-            // println!("p1: {p1}");
+            let tpwr = 10_i32.pow(ilen / 2);
+            // WARN:  shoulbe cast as usize
+            let p1 = i / tpwr as usize;
+            let p2 = i - (p1 * tpwr as usize);
 
-            // let p2 = i as i32 - (p1 * tpwr);
-            // println!("p2: {p2}");
-
-            let (p1, p2) = istr.split_at(ilen / 2);
             if p1 == p2 {
-                // println!("found: {:?}", i);
                 sims.push(i);
-                // res += i;
             }
         }
     }
@@ -63,7 +58,7 @@ fn read_line() -> String {
     fs::read_to_string("/home/prime/Projects/rust/adv25/input").expect("failed to read file")
 }
 
-fn length(n: u32, base: u32) -> u32 {
+fn length(n: usize, base: usize) -> u32 {
     let mut power = base;
     let mut count = 1;
     while n >= power {
@@ -76,7 +71,6 @@ fn length(n: u32, base: u32) -> u32 {
     }
     count
 }
-//
 
 #[cfg(test)]
 mod tests {
