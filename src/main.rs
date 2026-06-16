@@ -70,20 +70,6 @@ fn run(knob: &mut Knob) {
     .unwrap()
     .lines() // This is the iterator
     .for_each(|line| knob.rotate(parse_move(line)));
-
-    // for l in lines {
-    //     println!("{l}");
-    // }
-
-    // let reader = BufReader::new(file);
-    // for line in reader.lines() {
-    //     let m = parse_move(line.unwrap());
-    //     knob.rotate(m);
-    //     if knob.pin == 0 {
-    //         c += 1;
-    //     };
-    // }
-    // println!("{c}");
 }
 
 // NOTE: not really needed but cool!
